@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Library records">
+  <rect width="32" height="32" rx="6" fill="#1f3d2f"/>
+  <path d="M8 9.5h7.2c1.5 0 2.8 1.2 2.8 2.7V23H10.8A2.8 2.8 0 0 1 8 20.2V9.5Z" fill="#fff" opacity=".92"/>
+  <path d="M24 9.5h-6c.5.7.8 1.6.8 2.7V23h5.2V9.5Z" fill="#fff" opacity=".55"/>
+</svg>

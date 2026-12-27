@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Library — trial demo</title>
+<meta name="description" content="Library records for the school: add books, issue them to students, and track what is out and overdue.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="locked">
+
+<div class="boot" id="boot">
+  <div class="boot-card">
+    <p class="boot-school">School</p>
+    <h1 class="boot-title">Library records</h1>
+    <div class="boot-choices">
+      <button class="boot-choice" type="button" id="boot-teacher">
+        <span class="boot-choice-name">Teacher</span>
+        <span class="boot-choice-note">Add books, issue them, see what is out</span>
+      </button>
+      <button class="boot-choice" type="button" id="boot-student">
+        <span class="boot-choice-name">Student</span>
+        <span class="boot-choice-note">Look up what the library has</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="gate" id="gate">
+  <form class="gate-card" id="gate-form" autocomplete="off" novalidate>
+    <p class="gate-school">School</p>
+    <h2 class="gate-title">Library records</h2>
+    <div class="field">
+      <label for="gate-user">Username</label>
+      <input id="gate-user" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+    </div>
+    <div class="field">
+      <label for="gate-pass">Password</label>
+      <input id="gate-pass" type="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-primary gate-btn" type="submit">Open records</button>
+    <p class="form-msg" id="gate-msg" role="status" aria-live="polite"></p>
+    <button class="btn-link gate-alt" type="button" id="gate-back">Back</button>
+  </form>
+</div>
+
+<header class="masthead">
+  <div class="wrap">
+    <h1>School</h1>
+    <p class="sub">Library records</p>
+  </div>
+</header>
+
+<nav class="tabs wrap" aria-label="Sections">
+  <button class="tab" type="button" data-tab="books" aria-selected="true">Books</button>
+  <button class="tab" type="button" data-tab="issue" aria-selected="false">Issue</button>
+  <button class="tab" type="button" data-tab="records" aria-selected="false">Records</button>
+</nav>
+
+<main class="wrap">
+
+  <!-- BOOKS -->
+  <section class="panel" id="panel-books" aria-labelledby="books-heading">
+    <h2 id="books-heading">Add a book</h2>
+    <form id="book-form" class="form" autocomplete="off" novalidate>
+      <div class="field field-wide">
+        <label for="book-title">Title</label>
+        <input id="book-title" name="title" type="text" required maxlength="160" placeholder="e.g. Gunahon Ka Devta">
+      </div>
+      <div class="field field-wide">
+        <label for="book-author">Author</label>
+        <input id="book-author" name="author" type="text" required maxlength="120" placeholder="e.g. Dharamvir Bharati">
+      </div>
+      <div class="field">
+        <label for="book-type">Type</label>
+        <select id="book-type" name="category">
+          <option value="">Choose a type</option>
+          <option value="Story">Story</option>
+          <option value="Horror">Horror</option>
+          <option value="Funny">Funny</option>
+          <option value="Study material">Study material</option>
+          <option value="Reference">Reference</option>
+          <option value="Magazine">Magazine</option>
+          <option value="Other">Other (type it below)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="book-shelf">Shelf number</label>
+        <input id="book-shelf" name="shelf" type="text" required maxlength="40" placeholder="e.g. A-3">
+      </div>
+      <div class="field">
+        <label for="book-copies">Copies</label>
+        <input id="book-copies" name="copies" type="number" min="1" max="999" step="1" value="1" required>
+      </div>
+      <div class="field">
+        <label for="book-bought-on">Purchased on</label>
+        <input id="book-bought-on" name="boughtOn" type="date">
+      </div>
+      <div class="field">
+        <label for="book-cost">Cost to school (₹)</label>
+        <input id="book-cost" name="cost" type="number" min="0" step="1" inputmode="decimal" placeholder="e.g. 250">
+      </div>
+      <div class="field field-wide">
+        <label for="book-supplier">Bought from</label>
+        <input id="book-supplier" name="supplier" type="text" maxlength="120" placeholder="e.g. Gupta Book Depot, Delhi">
+      </div>
+      <div class="field field-wide" id="book-type-other-field" hidden>
+        <label for="book-type-other">Type name</label>
+        <input id="book-type-other" type="text" maxlength="40" placeholder="e.g. Biography">
+      </div>
+      <div class="field field-action book-actions">
+        <button class="btn btn-primary" type="submit" id="book-save">Save book</button>
+        <button class="btn-link" type="button" id="book-cancel" hidden>Cancel</button>
+      </div>
+      <p class="form-msg" id="book-msg" role="status" aria-live="polite"></p>
+    </form>
+
+    <h2 class="section-head">Saved books <span class="count" id="books-count"></span></h2>
+    <div class="filters" role="group" aria-label="Filter books by type" id="book-type-filters"></div>
+    <div class="table-scroll">
+      <table class="table books-table" id="books-table">
+        <thead>
+          <tr>
+            <th scope="col">Book ID</th>
+            <th scope="col">Title</th>
+            <th scope="col">Type</th>
+            <th scope="col">Shelf</th>
+            <th scope="col">Purchased</th>
+            <th scope="col" class="num">Cost</th>
+            <th scope="col">Bought from</th>
+            <th scope="col" class="num">Copies</th>
+            <th scope="col" class="num">Available</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="books-empty" hidden>No books yet. Add the first one above.</p>
+    <div class="table-foot">
+      <p class="summary" id="books-summary"></p>
+      <button class="btn btn-quiet" type="button" id="books-export">Download Excel</button>
+    </div>
+  </section>
+
+  <!-- ISSUE -->
+  <section class="panel" id="panel-issue" hidden aria-labelledby="issue-heading">
+    <h2 id="issue-heading">Issue a book</h2>
+    <form id="issue-form" class="form" autocomplete="off" novalidate>
+
+      <div class="field field-wide book-field">
+        <label for="book-search">Book</label>
+        <div class="combo">
+          <input id="book-search" type="text" role="combobox" aria-expanded="false"
+                 aria-controls="book-options" aria-autocomplete="list" aria-describedby="book-search-hint"
+                 placeholder="Type a title, author or book ID" autocomplete="off" spellcheck="false">
+          <button class="combo-clear" type="button" id="book-clear" hidden aria-label="Clear book">Clear</button>
+          <ul class="combo-list" id="book-options" role="listbox" hidden></ul>
+        </div>
+        <p class="hint" id="book-search-hint">Start typing and pick the book from the list.</p>
+      </div>
+
+      <div class="field field-wide">
+        <label for="student-name">Student name</label>
+        <input id="student-name" name="studentName" type="text" required maxlength="120" placeholder="e.g. Ananya Sharma">
+      </div>
+      <div class="field">
+        <label for="student-class">Class</label>
+        <input id="student-class" name="studentClass" type="text" required maxlength="20" placeholder="e.g. 8">
+      </div>
+      <div class="field">
+        <label for="student-section">Section</label>
+        <input id="student-section" name="studentSection" type="text" required maxlength="10" placeholder="e.g. B">
+      </div>
+      <div class="field">
+        <label for="issue-date">Issue date</label>
+        <input id="issue-date" name="issueDate" type="date" required>
+      </div>
+      <div class="field">
+        <label for="due-date">Return deadline</label>
+        <input id="due-date" name="dueDate" type="date" required>
+      </div>
+
+      <div class="field field-action">
+        <button class="btn btn-primary" type="submit">Issue book</button>
+      </div>
+      <p class="form-msg" id="issue-msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <!-- RECORDS -->
+  <section class="panel" id="panel-records" hidden aria-labelledby="records-heading">
+    <h2 id="records-heading">Issued books</h2>
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filter records">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">All</button>
+        <button class="chip" type="button" data-filter="out" aria-pressed="false">Out</button>
+        <button class="chip" type="button" data-filter="overdue" aria-pressed="false">Overdue</button>
+        <button class="chip" type="button" data-filter="returned" aria-pressed="false">Returned</button>
+      </div>
+      <div class="year-pick">
+        <label for="records-year">Year</label>
+        <select id="records-year"></select>
+      </div>
+      <div class="year-pick class-pick">
+        <label for="records-class">Class</label>
+        <select id="records-class"></select>
+      </div>
+      <p class="summary" id="records-summary"></p>
+    </div>
+    <div class="table-scroll">
+      <table class="table" id="records-table">
+        <thead>
+          <tr>
+            <th scope="col">Student</th>
+            <th scope="col">Class</th>
+            <th scope="col">Book</th>
+            <th scope="col">Shelf</th>
+            <th scope="col">Issued</th>
+            <th scope="col">Deadline</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="sr-only">Return</span></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="records-empty" hidden>Nothing issued yet. Issue a book from the Issue tab.</p>
+  </section>
+
+  <!-- STUDENTS: the read-only catalogue, for looking a book up -->
+  <section class="panel" id="panel-students" hidden aria-labelledby="students-heading">
+    <h2 id="students-heading">Student catalogue</h2>
+    <p class="hint">Every book the school has, with where it sits and who has it. Looking up only: nothing on this page can be changed.</p>
+    <div class="cat-toolbar">
+      <div class="field cat-search-field">
+        <label for="cat-search">Find a book</label>
+        <input id="cat-search" type="text" placeholder="Title, author, shelf number or type" autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label="Filter by type" id="cat-filters"></div>
+    <label class="cat-toggle">
+      <input type="checkbox" id="cat-available">
+      Only books on the shelf now
+    </label>
+    <p class="form-msg" id="cat-msg" role="status" aria-live="polite"></p>
+    <p class="empty" id="cat-empty" hidden>No book matches that.</p>
+    <ul class="cat-list" id="cat-list"></ul>
+    <div class="table-foot">
+      <p class="summary" id="cat-summary"></p>
+      <button class="btn btn-quiet" type="button" id="cat-export">Download Excel</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap foot">
+  <span class="foot-notes">
+    <p id="foot-note">School library records. Saved in this browser on this device.</p>
+    <p id="foot-build"></p>
+  </span>
+  <span class="foot-actions">
+    <button class="btn-link" type="button" id="teacher-from-student" hidden>Teacher sign in</button>
+    <button class="btn-link" type="button" id="choose-folder" hidden>Change records folder</button>
+    <button class="btn-link" type="button" id="sign-out">Sign out</button>
+  </span>
+</footer>
+
+<script src="assets/demo.js"></script>
+<script src="assets/xlsx.js"></script>
+<script src="assets/storage.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
